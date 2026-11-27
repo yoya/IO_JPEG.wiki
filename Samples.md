@@ -13,7 +13,7 @@ JPEG を出力するものは、結果を標準出力に書くのでリダイレ
 | `jpegcat.php` | `<jc> [<jc2> ...]` | `.jc` を連結して出力する。長さのフィールドは中身から計算し直す |
 | `jpegcolor.php` | `-f <jpeg> [-j] [-J] [-a <coltrans>] [-A] [-c <id...>]` | JFIF (APP0)、Adobe (APP14)、SOFn の色成分 ID を表示する。オプションを付けると書き換えた JPEG を出力する (下表) |
 | `jpegrebuild.php` | `<jpeg>` | `IO_JPEG_Editor::rebuild()` で作り直せるセグメントを作り直して出力する |
-| `jpegrepair.php` | `[-S] -f <jpeg>` | SOS の圧縮データの中で、後ろに 0x00 が続かない 0xFF に 0x00 を補う (制限は [[設計|Design]] の「既知の制限」) |
+| `jpegrepair.php` | `[-S] -f <jpeg>` | SOS の圧縮データの中で、後ろに 0x00 が続かない 0xFF に 0x00 を補う (制限は [設計](https://github.com/yoya/IO_JPEG/wiki/Design) の「既知の制限」) |
 
 jpegcolor.php のオプションです。
 
