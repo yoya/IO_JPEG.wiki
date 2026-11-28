@@ -81,5 +81,5 @@ SOS と RST0〜7 は長さを持たないものとして扱い、次のマーカ
 - APP14 は Adobe の形と決めて解釈する。12 バイトより短い APP14 があると、詳細表示の `dump()` が `IO_Bit_Exception` を投げる。ColorTransform が 0〜2 以外だと Undefined array key の Warning が出る。
 - `jpegdelmeta.php` は APP14 (Adobe) と APP2 (ICC プロファイル) も消すので、色の解釈が変わることがある。
 - `jpegrepair.php` が 0x00 を補うのは SOS の `data` の中だけ。既定では SOS が次のマーカーで切られるので補う所が無く、エスケープされていない 0xFF があると `parse()` の段階で失敗する。`-S` を付けると SOS 以降が 1 つになるが、RST マーカーにも 0x00 を補うので、RST を含む JPEG は壊れる。
-- ダンプの表記: APP0 の `verison`、RST の `(Huffman Encoded Data len:)N` は書かれたとおりに出る。
+- ダンプの表記: RST の `(Huffman Encoded Data len:)N` は書かれたとおりに出る。
 - ライブラリが警告を `STDERR` に書くので、CLI 以外では使えない場合がある。

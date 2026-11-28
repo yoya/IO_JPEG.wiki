@@ -116,7 +116,7 @@ file_put_contents('rgb.jpg', ob_get_clean());
 % php sample/jpegcolor.php -f rgb.jpg
 APP0:
 	identifier:JFIF 
-	verison:1.01
+	version:1.01
 	U:1 Xd:72 Yd:72 Xt:0 Yt:0 RGB(size:0)
 SOF0:
 	ComponentID: 82(R) 71(G) 66(B) 
