@@ -43,7 +43,7 @@
 | `data` | 中身のバイト列 (長さのフィールドを除く) |
 | `length` | 長さのフィールドの値。長さを持たないセグメントでは `null` |
 | `startOffset` | ファイル中の位置 |
-| `fillLength` | マーカーの前の埋め草 (0xFF) の数 |
+| `fillLength` | マーカーの前の fill byte (0xFF) の数 |
 | `marker_name_table` | マーカーと名前の表 |
 | `SOF_description_table` | SOFn の説明 (`Baseline DCT` など) |
 
