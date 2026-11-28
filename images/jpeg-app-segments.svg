@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" width="800" height="470" font-family="sans-serif" font-size="11">
+  <rect width="800" height="470" fill="#fff"/>
+  <text x="20" y="26" font-size="15" font-weight="bold" fill="#222">メタデータの APPn セグメントの中身</text>
+  <text x="20" y="46" fill="#666">どれも「FF En、長さ (2 バイト)」の後に、識別子の文字列が続く。数字は大きさ (バイト)。点線は可変長</text>
+  <g stroke="#333">
+    <!-- Exif -->
+    <rect x="130" y="66" width="70" height="34" fill="#d6f0d0"/><rect x="200" y="66" width="110" height="34" fill="#cfe3ff"/><rect x="310" y="66" width="470" height="34" fill="#e8e8e8" stroke-dasharray="4 3"/>
+    <!-- XMP -->
+    <rect x="130" y="116" width="250" height="34" fill="#d6f0d0"/><rect x="380" y="116" width="400" height="34" fill="#e8e8e8" stroke-dasharray="4 3"/>
+    <!-- Extended XMP -->
+    <rect x="130" y="166" width="250" height="34" fill="#d6f0d0"/><rect x="380" y="166" width="140" height="34" fill="#fff6cc"/><rect x="520" y="166" width="70" height="34" fill="#ffe2b8"/><rect x="590" y="166" width="70" height="34" fill="#ffe2b8"/><rect x="660" y="166" width="120" height="34" fill="#e8e8e8" stroke-dasharray="4 3"/>
+    <!-- ICC -->
+    <rect x="130" y="216" width="110" height="34" fill="#d6f0d0"/><rect x="240" y="216" width="50" height="34" fill="#ffe2b8"/><rect x="290" y="216" width="50" height="34" fill="#ffe2b8"/><rect x="340" y="216" width="440" height="34" fill="#e8e8e8" stroke-dasharray="4 3"/>
+    <!-- Photoshop -->
+    <rect x="130" y="266" width="110" height="34" fill="#d6f0d0"/><rect x="240" y="266" width="50" height="34" fill="#cfe3ff"/><rect x="290" y="266" width="50" height="34" fill="#fff6cc"/><rect x="340" y="266" width="80" height="34" fill="#fff6cc" stroke-dasharray="4 3"/><rect x="420" y="266" width="50" height="34" fill="#ffe2b8"/><rect x="470" y="266" width="200" height="34" fill="#e8e8e8" stroke-dasharray="4 3"/><rect x="670" y="266" width="110" height="34" fill="#cfe3ff" stroke-dasharray="4 3"/>
+    <!-- IPTC dataset -->
+    <rect x="470" y="326" width="40" height="34" fill="#eadcff"/><rect x="510" y="326" width="60" height="34" fill="#eadcff"/><rect x="570" y="326" width="80" height="34" fill="#eadcff"/><rect x="650" y="326" width="50" height="34" fill="#ffe2b8"/><rect x="700" y="326" width="80" height="34" fill="#e8e8e8" stroke-dasharray="4 3"/>
+    <!-- Ducky -->
+    <rect x="130" y="390" width="60" height="34" fill="#d6f0d0"/><rect x="190" y="390" width="50" height="34" fill="#fff6cc"/><rect x="240" y="390" width="50" height="34" fill="#ffe2b8"/><rect x="290" y="390" width="90" height="34" fill="#e8e8e8" stroke-dasharray="4 3"/><rect x="380" y="390" width="70" height="34" fill="#fff6cc" stroke-dasharray="4 3"/><rect x="450" y="390" width="50" height="34" fill="#d6f0d0"/>
+  </g>
+  <g fill="#222" font-weight="bold">
+    <text x="20" y="87">APP1 Exif</text><text x="20" y="137">APP1 XMP</text><text x="20" y="187">APP1 拡張 XMP</text><text x="20" y="237">APP2 ICC</text><text x="20" y="287">APP13 Photoshop</text><text x="180" y="347" font-weight="normal">IPTC のデータ = データセットの繰り返し →</text><text x="20" y="411">APP12 Ducky</text>
+  </g>
+  <g fill="#222" text-anchor="middle">
+    <text x="165" y="80" font-family="monospace">Exif\0\0</text><text x="165" y="94">6</text>
+    <text x="255" y="80">TIFF ヘッダ</text><text x="255" y="94">8 (II* / MM*)</text>
+    <text x="545" y="88">IFD0、Exif IFD、GPS IFD …  (位置は TIFF ヘッダの先頭から数える)</text>
+    <text x="255" y="130" font-family="monospace">http://ns.adobe.com/xap/1.0/\0</text><text x="255" y="144">29</text>
+    <text x="580" y="137">XMP パケット (UTF-8 の XML。1 つのセグメントに収める)</text>
+    <text x="255" y="180" font-family="monospace">http://ns.adobe.com/xmp/extension/\0</text><text x="255" y="194">35</text>
+    <text x="450" y="180">GUID</text><text x="450" y="194">32 (MD5 の 16 進)</text>
+    <text x="555" y="180">全体の長さ</text><text x="555" y="194">4</text>
+    <text x="625" y="180">この位置</text><text x="625" y="194">4</text>
+    <text x="720" y="187">XMP の続き</text>
+    <text x="185" y="230" font-family="monospace">ICC_PROFILE\0</text><text x="185" y="244">12</text>
+    <text x="265" y="230">番号</text><text x="265" y="244">1</text><text x="315" y="230">総数</text><text x="315" y="244">1</text>
+    <text x="560" y="237">ICC プロファイルの一部 (最大 65519 バイト)</text>
+    <text x="185" y="280" font-family="monospace">Photoshop 3.0\0</text><text x="185" y="294">14</text>
+    <text x="265" y="280" font-family="monospace">8BIM</text><text x="265" y="294">4</text>
+    <text x="315" y="280">ID</text><text x="315" y="294">2</text>
+    <text x="380" y="280">名前</text><text x="380" y="294">Pascal 文字列</text>
+    <text x="445" y="280">大きさ</text><text x="445" y="294">4</text>
+    <text x="570" y="280">データ (偶数に詰める)</text><text x="570" y="294">ID 0x0404 なら IPTC</text>
+    <text x="725" y="287">次の 8BIM …</text>
+    <text x="490" y="340" font-family="monospace">1C</text><text x="490" y="354">1</text>
+    <text x="540" y="340">レコード</text><text x="540" y="354">1</text>
+    <text x="610" y="340">データセット</text><text x="610" y="354">1</text>
+    <text x="675" y="340">長さ</text><text x="675" y="354">2</text>
+    <text x="740" y="347">値</text>
+    <text x="160" y="404" font-family="monospace">Ducky</text><text x="160" y="418">5</text>
+    <text x="215" y="404">タグ</text><text x="215" y="418">2</text>
+    <text x="265" y="404">長さ</text><text x="265" y="418">2</text>
+    <text x="335" y="411">値</text>
+    <text x="415" y="404">次のタグ</text><text x="415" y="418">…</text>
+    <text x="475" y="404" font-family="monospace">00 00</text><text x="475" y="418">終わり</text>
+  </g>
+  <path d="M520,300 L520,316 L490,316 L490,326" fill="none" stroke="#7a4fb5" stroke-width="1.2"/>
+  <text x="20" y="442" fill="#666">Ducky のタグ: 1 = 画質 (4 バイトの整数)、2 = コメント、3 = 著作権 (文字列は 4 バイトの文字数の後に UTF-16BE)</text>
+  <text x="20" y="462" fill="#666">長さのフィールドは 2 バイトなので、1 つのセグメントは中身が 65533 バイトまで。大きな ICC プロファイルや XMP は複数のセグメントに分ける</text>
+</svg>
