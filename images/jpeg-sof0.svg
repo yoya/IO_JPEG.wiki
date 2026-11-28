@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 330" width="780" height="330" font-family="sans-serif" font-size="12">
+  <rect width="780" height="330" fill="#fff"/>
+  <text x="20" y="26" font-size="15" font-weight="bold" fill="#222">マーカーセグメントの形と SOF0 (フレームヘッダ) のバイト配置</text>
+  <text x="20" y="48" fill="#666" font-size="11">数字はマーカーの先頭からのバイト位置。整数はすべてビッグエンディアン (上位バイトが先)</text>
+  <g stroke="#333" stroke-width="1">
+    <rect x="20"  y="60" width="80" height="44" fill="#ffe2b8"/>
+    <rect x="100" y="60" width="80" height="44" fill="#fff6cc"/>
+    <rect x="180" y="60" width="40" height="44" fill="#e2f2ff"/>
+    <rect x="220" y="60" width="80" height="44" fill="#e2f2ff"/>
+    <rect x="300" y="60" width="80" height="44" fill="#e2f2ff"/>
+    <rect x="380" y="60" width="40" height="44" fill="#e2f2ff"/>
+    <rect x="420" y="60" width="40" height="44" fill="#eadcff"/>
+    <rect x="460" y="60" width="40" height="44" fill="#eadcff"/>
+    <rect x="500" y="60" width="40" height="44" fill="#eadcff"/>
+    <rect x="540" y="60" width="170" height="44" fill="#eadcff" stroke-dasharray="4 3"/>
+  </g>
+  <g fill="#222" text-anchor="middle">
+    <text x="60"  y="80">マーカー</text><text x="60" y="96" font-family="monospace">FF C0</text>
+    <text x="140" y="80">長さ Lf</text><text x="140" y="96" font-family="monospace">00 11</text>
+    <text x="200" y="80">P</text><text x="200" y="96" font-family="monospace">08</text>
+    <text x="260" y="80">Y (高さ)</text><text x="260" y="96" font-family="monospace">00 10</text>
+    <text x="340" y="80">X (幅)</text><text x="340" y="96" font-family="monospace">00 10</text>
+    <text x="400" y="80">Nf</text><text x="400" y="96" font-family="monospace">03</text>
+    <text x="440" y="80">C1</text><text x="440" y="96" font-family="monospace">01</text>
+    <text x="480" y="80">H1|V1</text><text x="480" y="96" font-family="monospace">22</text>
+    <text x="520" y="80">Tq1</text><text x="520" y="96" font-family="monospace">00</text>
+    <text x="625" y="80">成分 2, 3</text><text x="625" y="96" font-family="monospace">02 11 01 03 11 01</text>
+  </g>
+  <g fill="#666" font-size="11" text-anchor="middle">
+    <text x="20" y="120">0</text><text x="100" y="120">2</text><text x="180" y="120">4</text><text x="220" y="120">5</text>
+    <text x="300" y="120">7</text><text x="380" y="120">9</text><text x="420" y="120">10</text><text x="540" y="120">13</text><text x="710" y="120">19</text>
+  </g>
+  <g stroke="#2f7d2a" stroke-width="1.5" fill="none">
+    <path d="M100,132 L100,138 L710,138 L710,132"/>
+  </g>
+  <text x="405" y="154" fill="#2f7d2a" text-anchor="middle">長さ Lf = 0x11 = 17 バイト (長さのフィールド自身の 2 バイトを含み、マーカーの 2 バイトは含まない)</text>
+  <text x="20" y="190" font-weight="bold" fill="#222">H|V の 1 バイトは 4 ビットずつ</text>
+  <g stroke="#333">
+    <rect x="20" y="202" width="160" height="28" fill="#eadcff"/>
+    <rect x="180" y="202" width="160" height="28" fill="#cfe3ff"/>
+  </g>
+  <g text-anchor="middle" fill="#222">
+    <text x="100" y="221" font-family="monospace">0010</text><text x="260" y="221" font-family="monospace">0010</text>
+    <text x="100" y="248">H (上位 4 ビット) = 2</text><text x="260" y="248">V (下位 4 ビット) = 2</text>
+  </g>
+  <g font-size="12" fill="#333">
+    <text x="370" y="212">0x22 → 輝度 (成分 1) は横 2・縦 2</text>
+    <text x="370" y="232">0x11 → 色差 (成分 2, 3) は横 1・縦 1</text>
+    <text x="370" y="252">→ 色差を縦横半分に間引く 4:2:0</text>
+  </g>
+  <text x="20" y="290" fill="#333">small.jpg の 158 (0x9e) バイト目: ff c0 00 11 08 00 10 00 10 03 01 22 00 02 11 01 03 11 01</text>
+  <text x="20" y="312" fill="#333">→ 精度 8 ビット、高さ 16、幅 16、成分 3 個。成分 1 は量子化テーブル 0、成分 2・3 はテーブル 1 を使う</text>
+</svg>

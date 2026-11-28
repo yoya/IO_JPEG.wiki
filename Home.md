@@ -43,6 +43,7 @@ include_path に置く場合は、IO_Bit と一緒に `IO/` を置きます。
 | [利用方](https://github.com/yoya/IO_JPEG/wiki/Usage) | 読む・メタデータを消す・セグメントを足す・値を変えて書き戻すコード例 |
 | [機能](https://github.com/yoya/IO_JPEG/wiki/API) | クラスごとのメソッドとプロパティの一覧 |
 | [サンプル一覧](https://github.com/yoya/IO_JPEG/wiki/Samples) | `sample/` のスクリプトの使い方 |
+| [JPEG 形式](https://github.com/yoya/IO_JPEG/wiki/Format) | JPEG の構造の解説 (入門から実務まで、図付き) |
 
 # テスト
 
