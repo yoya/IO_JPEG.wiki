@@ -149,7 +149,7 @@
 <rect x="700" y="194" width="46" height="40" fill="#ffe2b8" stroke="#333"/>
 <text x="723" y="218" text-anchor="middle" fill="#222">COM</text>
 <rect x="746" y="194" width="46" height="40" fill="#ffffff" stroke="#333"/>
-<text x="769" y="218" text-anchor="middle" fill="#222">(埋め草)</text>
+<text x="769" y="211" text-anchor="middle" fill="#222"><tspan x="769">(fill</tspan><tspan x="769" dy="14">byte)</tspan></text>
 <rect x="20" y="250" width="14" height="14" fill="#cfe3ff" stroke="#333"/><text x="40" y="261" fill="#333">SOF: フレームヘッダ (符号化方式)</text>
 <rect x="410" y="250" width="14" height="14" fill="#fff6cc" stroke="#333"/><text x="430" y="261" fill="#333">テーブル・パラメータ (DHT DQT DAC DRI DNL)</text>
 <rect x="20" y="274" width="14" height="14" fill="#ffd6d6" stroke="#333"/><text x="40" y="285" fill="#333">SOI EOI SOS</text>
