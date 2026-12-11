@@ -619,6 +619,23 @@ JPEG を読むプログラムでは、次の点に気を付けます。
 
 そのほかの制限は [[設計|Design]] の「既知の制限」にあります。
 
+## スキャン中の FF は次の 1 バイトで読み分ける
+
+`restart.jpg` の生成コードは DRI に 1 を入れ、スキャン途中に `RST0` から `RST7`、もう一度 `RST0` を置く。再スタート番号は 3 ビット分で一周する。DRI の単位は MCU で、圧縮後のバイト数から次のマーカー位置は計算できない。
+
+ダンプで `FF 00` を見たら、エントロピー符号列にはデータの `FF` が 1 バイトある。`FF D0` なら RST0 で、長さフィールドを持たない。生成例の `FF FF D3` では最初の FF がフィル、続く `FF D3` が RST3。サンプルのエントロピーデータはマーカー境界を検査するためのダミーなので、画質や MCU の復号結果を示す例には使えない。
+
+```mermaid
+flowchart TD
+A["スキャンで FF を読む"] --> B{"次のバイト"}
+B -->|00| C["データ FF を渡す"]
+B -->|FF| A
+B -->|D0〜D7| D["再スタート境界"]
+B -->|D9| E["EOI"]
+```
+
+[テストデータ生成コード](https://github.com/yoya/IO_JPEG/blob/master/tests/data/make.php) · [テストの期待値](https://github.com/yoya/IO_JPEG/blob/master/tests/run.php)
+
 ## 仕様
 
 - [ITU-T T.81](https://www.itu.int/rec/T-REC-T.81) (JPEG 本体。ISO/IEC 10918-1)
