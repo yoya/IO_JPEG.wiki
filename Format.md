@@ -10,8 +10,8 @@ IO_JPEG での読み方は [[設計|Design]] と [[利用方|Usage]] にあり�
 |---|---|---|
 | 1. 入門 | JPEG を使ったことがある人 | JPEG とは何か、全体の形 |
 | 2. 基礎 | バイナリを読んでみたい人 | マーカーの見分け方と、実際のバイト列 |
-| 3. 詳細 | パーサを書く・直す人 | マーカーの一覧、各セグメントのフィールド、圧縮データの区切り方、APPn ごとの中身 (Exif, XMP, ICC, MPF, Ducky, IPTC など) |
-| 4. 実務 | 実際のファイルを扱う人 | 読む順序、プログレッシブ、色空間、落とし穴、安全、道具 |
+| 3. 詳細 | パーサを書く・直す人 | マーカーの全一覧と IO_JPEG での扱い、符号化方式と SOF、各セグメントのフィールド、パラメータの値の範囲、ハフマンテーブルの決まり、特別な値、圧縮データの区切り方、APPn ごとの中身 (Exif, XMP, ICC, MPF, Ducky, IPTC など) |
+| 4. 実務 | 実際のファイルを扱う人 | 読む順序、プログレッシブ、色空間、落とし穴、安全、実装の癖と脆弱性、道具、うんちく |
 
 例に使う `small.jpg` は、ImageMagick で作った 16x16 のグラデーション画像 (653 バイト、ベースライン、4:2:0) です。
 `rst.jpg` は、32x16 の画像を libjpeg-turbo の `cjpeg -quality 75 -restart 1B` で、1 MCU ごとに RST マーカーを入れて作ったもの (689 バイト) です。
@@ -137,32 +137,37 @@ IO_JPEG は SOS と RST を長さを持たないものとして扱うので、`l
 
 ![マーカーの 2 バイト目の割り当て](https://raw.githubusercontent.com/wiki/yoya/IO_JPEG/images/jpeg-markers.svg)
 
-| マーカー | 名前 | 長さ | 内容 | 規格 |
-|---|---|---|---|---|
-| `FF 01` | TEM | 無し | 算術符号の中で一時的に使う | T.81 |
-| `FF 02`〜`FF BF` | RES | | 予約 | T.81 |
-| `FF C0`〜`FF C3` | SOF0〜SOF3 | 有り | フレームヘッダ (ハフマン、非差分) | T.81 |
-| `FF C4` | DHT | 有り | ハフマンテーブル | T.81 |
-| `FF C5`〜`FF C7` | SOF5〜SOF7 | 有り | フレームヘッダ (ハフマン、差分) | T.81 |
-| `FF C8` | JPG | | JPEG の拡張用に予約 | T.81 |
-| `FF C9`〜`FF CB` | SOF9〜SOF11 | 有り | フレームヘッダ (算術、非差分) | T.81 |
-| `FF CC` | DAC | 有り | 算術符号の条件 | T.81 |
-| `FF CD`〜`FF CF` | SOF13〜SOF15 | 有り | フレームヘッダ (算術、差分) | T.81 |
-| `FF D0`〜`FF D7` | RST0〜RST7 | 無し | リスタート (圧縮データの区切り) | T.81 |
-| `FF D8` | SOI | 無し | 画像の始まり | T.81 |
-| `FF D9` | EOI | 無し | 画像の終わり | T.81 |
-| `FF DA` | SOS | 有り | スキャンヘッダ (後に圧縮データ) | T.81 |
-| `FF DB` | DQT | 有り | 量子化テーブル | T.81 |
-| `FF DC` | DNL | 有り | 行数 (SOF の高さが 0 のとき) | T.81 |
-| `FF DD` | DRI | 有り | リスタート間隔 | T.81 |
-| `FF DE` | DHP | 有り | 階層方式の全体の大きさ | T.81 |
-| `FF DF` | EXP | 有り | 階層方式の参照成分の拡大 | T.81 |
-| `FF E0`〜`FF EF` | APP0〜APP15 | 有り | アプリケーション用 (下の「APPn の使われ方」) | T.81 |
-| `FF F0`〜`FF F6` | VER, DTI, DTT, SRF, SRS, DCR, DQS | 有り | JPEG の拡張 (タイル、選択的な精細化など) | T.84 |
-| `FF F7` | SOF55 | 有り | JPEG-LS のフレームヘッダ | T.87 |
-| `FF F8` | LSE | 有り | JPEG-LS のパラメータ | T.87 |
-| `FF F9`〜`FF FD` | JPG9〜JPG13 | | JPEG の拡張用に予約 | T.81 |
-| `FF FE` | COM | 有り | コメント | T.81 |
+| マーカー | 名前 | 長さ | 内容 | 規格 | IO_JPEG での扱い |
+|---|---|---|---|---|---|
+| `FF 00` | (マーカーではない) | | 圧縮データの中の 0xFF のエスケープ | T.81 | 圧縮データの一部として読む |
+| `FF 01` | TEM | 無し | 算術符号の中で一時的に使う | T.81 | 名前は無く `0x01`。ほかと同じく長さを読むので、本物の TEM が来ると読み違える |
+| `FF 02`〜`FF BF` | RES | | 予約 | T.81 | 名前は無く `0x02` など。長さで読み飛ばす |
+| `FF C0`〜`FF C3` | SOF0〜SOF3 | 有り | フレームヘッダ (ハフマン、非差分) | T.81 | 値に直す |
+| `FF C4` | DHT | 有り | ハフマンテーブル | T.81 | 値に直す |
+| `FF C5`〜`FF C7` | SOF5〜SOF7 | 有り | フレームヘッダ (ハフマン、差分) | T.81 | 値に直す |
+| `FF C8` | JPG | | JPEG の拡張用に予約 | T.81 | バイト列のまま |
+| `FF C9`〜`FF CB` | SOF9〜SOF11 | 有り | フレームヘッダ (算術、非差分) | T.81 | バイト列のまま |
+| `FF CC` | DAC | 有り | 算術符号の条件 | T.81 | バイト列のまま |
+| `FF CD`〜`FF CF` | SOF13〜SOF15 | 有り | フレームヘッダ (算術、差分) | T.81 | バイト列のまま |
+| `FF D0`〜`FF D7` | RST0〜RST7 | 無し | リスタート (圧縮データの区切り) | T.81 | 次のマーカーまでの圧縮データを持つ |
+| `FF D8` | SOI | 無し | 画像の始まり | T.81 | 長さ無しで読む |
+| `FF D9` | EOI | 無し | 画像の終わり | T.81 | 長さ無しで読む。`parse()` は既定でここで止まる |
+| `FF DA` | SOS | 有り | スキャンヘッダ (後に圧縮データ) | T.81 | 値に直す。圧縮データまで 1 つのセグメントにする |
+| `FF DB` | DQT | 有り | 量子化テーブル | T.81 | 値に直す |
+| `FF DC` | DNL | 有り | 行数 (SOF の高さが 0 のとき) | T.81 | バイト列のまま |
+| `FF DD` | DRI | 有り | リスタート間隔 | T.81 | 値に直す |
+| `FF DE` | DHP | 有り | 階層方式の全体の大きさ | T.81 | バイト列のまま |
+| `FF DF` | EXP | 有り | 階層方式の参照成分の拡大 | T.81 | バイト列のまま |
+| `FF E0` | APP0 | 有り | JFIF, JFXX など | T.81, T.871 | 値に直す (JFIF, JFXX) |
+| `FF E1`〜`FF ED` | APP1〜APP13 | 有り | アプリケーション用 (下の「APPn の使われ方」) | T.81 | バイト列のまま |
+| `FF EE` | APP14 | 有り | Adobe の色変換など | T.81, T.872 | 値に直す (Adobe) |
+| `FF EF` | APP15 | 有り | アプリケーション用 | T.81 | バイト列のまま |
+| `FF F0`〜`FF F6` | VER, DTI, DTT, SRF, SRS, DCR, DQS | 有り | JPEG の拡張 (タイル、選択的な精細化など) | T.84 | 名前付きでバイト列のまま |
+| `FF F7` | SOF55 | 有り | JPEG-LS のフレームヘッダ | T.87 | `JPG7` という名前でバイト列のまま |
+| `FF F8` | LSE | 有り | JPEG-LS のパラメータ | T.87 | `JPG8` という名前でバイト列のまま |
+| `FF F9`〜`FF FD` | JPG9〜JPG13 | | JPEG の拡張用に予約 | T.81 | 名前付きでバイト列のまま |
+| `FF FE` | COM | 有り | コメント | T.81 | バイト列のまま |
+| `FF FF` | (マーカーではない) | | fill byte | T.81 | `fillLength` に数を持つ |
 
 - 「長さ無し」は SOI, EOI, RST0〜7, TEM の 4 種類だけです。それ以外は、マーカーの後に 2 バイトの長さが続きます。知らないマーカーも、長さで読み飛ばせます。
 - `FF 00` はマーカーではありません。圧縮データの中の 0xFF のエスケープです (下の「圧縮データの区切り方」)。
@@ -199,6 +204,11 @@ SOF の番号は符号化方式を表します。
 | SOF13〜15 | SOF5〜7 と同じ | 算術 |
 
 今の JPEG ファイルのほとんどは SOF0 か SOF2 です。
+
+![T.81 の符号化方式と SOF マーカー](https://raw.githubusercontent.com/wiki/yoya/IO_JPEG/images/jpeg-processes.svg)
+
+SOF4, SOF8, SOF12 はありません。`C4` は DHT、`C8` は JPG (予約)、`CC` は DAC に使われています。
+1 つの画像 (SOI〜EOI) に SOF は 1 つです (階層方式だけは DHP の後に複数のフレームが続きます)。libjpeg は SOF が 2 つあると `Invalid JPEG file structure: two SOF markers` で止まります。
 
 H と V の比で、色差の間引き方が決まります。輝度 (成分 1) が `H:2 V:2`、色差が `H:1 V:1` なら、色差は縦横とも半分 (4:2:0) です。
 複数の成分を 1 つのスキャンに入れるとき、MCU (最小符号化単位) は、成分ごとに H×V 個の 8x8 ブロックを集めたものです。`small.jpg` では輝度 4 個と色差 1 個ずつで、16x16 画素が 1 MCU です。
@@ -246,6 +256,70 @@ IO_JPEG では、SOS の `data` に長さのフィールド (`Ls`) から圧縮�
 |---|---|---|---|
 | 0 | 2 | Ri: 何 MCU ごとに RST マーカーを入れるか (0 なら入れない) | `Ri` |
 
+## パラメータの値の範囲
+
+T.81 の表 B.2〜B.5 と B.7 が、方式ごとにパラメータの取れる値を決めています。デコーダが検査すべき範囲でもあります。
+
+| パラメータ | ベースライン | 拡張シーケンシャル | プログレッシブ | ロスレス |
+|---|---|---|---|---|
+| P (SOF。標本の精度) | 8 | 8, 12 | 8, 12 | 2〜16 |
+| Y (SOF。高さ) | 0〜65535 | 同左 | 同左 | 同左 |
+| X (SOF。幅) | 1〜65535 | 同左 | 同左 | 同左 |
+| Nf (SOF。成分の数) | 1〜255 | 1〜255 | 1〜4 | 1〜255 |
+| Hi, Vi (標本化係数) | 1〜4 | 同左 | 同左 | 同左 |
+| Tqi (SOF。量子化テーブル番号) | 0〜3 | 0〜3 | 0〜3 | 0 |
+| Ns (SOS。スキャンの成分の数) | 1〜4 | 同左 | 同左 | 同左 |
+| Tdj, Taj (SOS。ハフマンテーブル番号) | 0, 1 | 0〜3 | 0〜3 | Td 0〜3, Ta 0 |
+| Ss, Se (SOS) | 0, 63 | 0, 63 | Ss 0〜63, Se Ss〜63 (Ss が 0 なら Se も 0) | Ss 1〜7 (予測器の番号), Se 0 |
+| Ah, Al (SOS) | 0, 0 | 0, 0 | 0〜13 | Ah 0, Al 0〜15 (点変換 Pt) |
+| Pq (DQT。要素の精度) | 0 | 0, 1 | 0, 1 | (DQT を使わない) |
+| Qk (DQT の要素) | 1〜255 | 1〜255, 1〜65535 | 同左 | (使わない) |
+| Tc, Th (DHT) | Tc 0, 1 / Th 0, 1 | Tc 0, 1 / Th 0〜3 | Tc 0, 1 / Th 0〜3 | Tc 0 / Th 0〜3 |
+| Ri (DRI) | 0〜65535 | 同左 | 同左 | MCU 行の数 × 1 行の MCU の数 |
+
+- X は 0 になれませんが、Y は 0 になれます (下の「特別な値と決まり」)。
+- 量子化テーブルの要素 Qk に 0 はありません。
+- P が 8 のときは Pq も 0 でなければなりません (8 ビットの方式で 16 ビットの量子化テーブルは使えない)。
+- 成分を 2 つ以上まとめたスキャンでは、成分ごとの Hj × Vj の合計が 10 以下でなければなりません。1 MCU は 8x8 ブロック 10 個までです。
+- Csj は SOF の Ci のどれかで、並びも SOF の順に従います。Ci 同士、Csj 同士は重なってはいけません。
+
+## ハフマンテーブルの決まり
+
+![DHT のバイト配置と符号の割り当て](https://raw.githubusercontent.com/wiki/yoya/IO_JPEG/images/jpeg-dht-huffman.svg)
+
+DHT には符号そのものは書かれず、長さごとの符号の数 (BITS、L1〜L16) と、短い符号から順の値の並び (HUFFVAL) だけが入ります。符号は T.81 の Annex C の手順で決まります (いわゆる canonical Huffman 符号)。
+
+- 符号の長さは 1〜16 ビットです。
+- どの長さでも、全部が 1 の符号は使いません。より長い符号の頭のために取っておく決まりです。
+- 同じ長さの中での値の並びは自由です。
+- テーブルの値 (シンボル) は 8 ビットで、DC と AC で意味が違います。
+
+| テーブル | シンボルの形 | 特別なシンボル |
+|---|---|---|
+| DC (Tc=0) | SSSS: 差分の大きさの区分 (category)。この後に SSSS ビットの値が続く | 0 は差分 0 |
+| AC (Tc=1)、シーケンシャル | 上位 4 ビット RRRR (前に続く 0 の数)、下位 4 ビット SSSS (0 でない係数の大きさの区分) | `0x00` = EOB (ブロックの残りが全部 0)、`0xF0` = ZRL (0 が 16 個続く) |
+| AC (Tc=1)、プログレッシブ | 同じ形 | SSSS が 0 で RRRR が 0〜14 のものは EOBn。EOBn は 2^n〜2^(n+1)−1 個のブロックに続けて EOB が来ること (EOB の連続、表 G.1)。`0xF0` は ZRL |
+| ロスレス (Tc=0) | SSSS: 予測との差の区分 (0〜16) | SSSS = 16 は差が 32768 で、後に追加のビットが付かない |
+
+Annex K には、輝度と色差の DC・AC の「典型的な」テーブルが載っています (表 K.3〜K.6)。T.81 は既定のテーブルを持たないので、これを使うときも DHT に書きます。Motion JPEG のように DHT を省く形式は、外の約束でこの表を使うことにしています (上の「APP0 のそのほかの識別子」)。
+
+## 特別な値と決まり
+
+| 値・場所 | 意味 |
+|---|---|
+| `FF 00` (圧縮データの中) | 0xFF 1 バイト。エンコーダは 0xFF を出したら必ず 0x00 を足す (バイトスタッフィング) |
+| `FF FF …` (マーカーの前) | fill byte。何個でも置ける |
+| 圧縮データの最後のバイトの余り | ハフマン符号では 1 のビットで埋める。埋めた結果が 0xFF になったら、その後にも 0x00 を足す |
+| SOF の Y = 0 | 高さは最初のスキャンの直後の DNL で決まる |
+| DRI の Ri = 0 | リスタートを使わない。SOI もリスタートを止め、使うには 0 でない Ri の DRI がいる |
+| RSTm の m | 0〜7 を順に繰り返す (8 で割った余り)。RST の後は DC の予測 (PRED) を 0 に戻す。プログレッシブでは EOBRUN も 0 に戻す |
+| DQT・DHT の再定義 | 同じ番号に後から定義すると置き換わる。ただし SOF で指した量子化テーブルは、その成分のスキャンが全部終わるまで変えてはいけない |
+| 長さ (2 バイト) | 長さのフィールド自身を含み、マーカーを含まない。最小は 2 (中身が空)、最大は 65535 |
+| SOS の Ls | 6 + 2 × Ns。圧縮データは含まない |
+| APPn | T.81 は中身を決めず、アプリケーションの間でやりとりするときは取り除くべきだとしている |
+
+T.81 には「省略形式 (abbreviated format)」もあります。テーブルの一部または全部を含まない画像のデータと、テーブルだけのデータ (SOI とテーブルと EOI) を分けて送る形です。デコーダは前に受け取ったテーブルを使います。
+
 ## あまり使われないセグメント
 
 今のファイルではほとんど見かけませんが、T.81 は次のセグメントも決めています。IO_JPEG はどれもバイト列 (`data`) のまま持ちます。
@@ -285,7 +359,18 @@ RST0: length=(null)
 EOI:
 ```
 
-fill byte の数は `fillLength` に持ち、書き出すときに同じ数だけ書き戻します。
+fill byte の数は `fillLength` に持ち、書き出すときに同じ数だけ書き戻します。`jpegdump.php -D` では、fill byte のあるセグメントに `fill=` が付きます。
+
+```
+% php sample/jpegdump.php -D -f tests/data/restart.jpg | tail -7
+RST3: length=(null) fill=1
+RST4: length=(null)
+RST5: length=(null)
+RST6: length=(null)
+RST7: length=(null)
+RST0: length=(null)
+EOI: fill=3
+```
 
 ## APP0 (JFIF)
 
@@ -566,6 +651,25 @@ SOI: APP0: length=16 DQT: length=67 DQT: length=67 SOF2: length=17 DHT: length=2
 
 IO_JPEG は SOS を次のマーカーで切るので、スキャンが何回あっても読めます。
 
+![プログレッシブのスペクトル選択と逐次近似](https://raw.githubusercontent.com/wiki/yoya/IO_JPEG/images/jpeg-progressive.svg)
+
+T.81 の Annex G の決まりは次のとおりです。
+
+- DC と AC は別のスキャンで送ります。成分ごとに、最初の DC のスキャンが AC のどのスキャンよりも先です。
+- 複数の成分をまとめて (インターリーブして) よいのは DC のスキャンだけです。AC のスキャンは Ns = 1 です。
+- 帯域 (Ss〜Se) の最初のスキャンは Ah = 0 で、精細化のスキャンでは Ah に前のスキャンの Al を入れます。1 回のスキャンで 1 ビットずつ精度を上げます。
+
+`tests/data/progressive.jpg` は、この形を最小限で作ったものです。
+
+```
+% php sample/jpegdump.php -f tests/data/progressive.jpg | grep -a Ss
+	Ss:0 Se:0 Ah:0 Al:1
+	Ss:1 Se:63 Ah:0 Al:1
+	Ss:1 Se:63 Ah:1 Al:0
+```
+
+libjpeg はこの決まりから外れた並びに `Inconsistent progression sequence for component %d coefficient %d` の警告を出します。
+
 ## 色空間の決まり方
 
 T.81 は色空間を決めていないので、デコーダは次の順で推測するのが普通です。
@@ -597,6 +701,28 @@ JPEG を読むプログラムでは、次の点に気を付けます。
 - テーブルの検査: ハフマンテーブルの符号の数の合計、量子化テーブルの番号、SOS が指す成分やテーブルが SOF・DHT と合っているかを確かめます。
 - メタデータ: Exif には GPS の位置や機器の情報が入ります。公開する前に消すかを考えます。
 - EOI の後ろ: EOI の後ろに別のファイル (ZIP など) を付けて、両方として読めるファイルを作れます。
+
+## 実装の癖と有名な脆弱性
+
+libjpeg (IJG 版と libjpeg-turbo) は、壊れたファイルでも止まらずに警告を出して読み進めることが多く、その警告の文言はよく見かけます (libjpeg-turbo の `jerror.h`)。
+
+| 警告・エラー | 起きる場面 |
+|---|---|
+| `Corrupt JPEG data: %u extraneous bytes before marker 0x%02x` | マーカーの前に 0xFF でないゴミがある (fill byte は数えない) |
+| `Premature end of JPEG file` | EOI の前でファイルが終わった。libjpeg は偽の EOI を足して、読めたところまでの画像を出す |
+| `Corrupt JPEG data: premature end of data segment` | 圧縮データの途中でマーカーに当たった |
+| `Corrupt JPEG data: found marker 0x%02x instead of RST%d` | RST の番号が飛んだ |
+| `Not a JPEG file: starts with 0x%02x 0x%02x` | 先頭が SOI でない |
+| `Bogus marker length` | SOF, SOS, DQT, DHT, DRI の長さが中身と合わない (例: DRI の長さが 4 でない、SOS の長さが 6 + 2 × Ns でない) |
+
+libjpeg は TEM を RST と同じく長さ無しで読み、fill byte は「extraneous bytes」に数えません。IO_JPEG は、セグメントの長さが 2 未満なら例外を投げ、マーカーの前のゴミは `WARNING: parse marker1=...` を出して読み飛ばします。
+
+有名な脆弱性には次のものがあります。
+
+| CVE | 対象 | 中身 |
+|---|---|---|
+| CVE-2004-0200 | Microsoft GDI+ | JPEG の解析でのバッファオーバーフロー。細工した JPEG で任意のコードを実行される (MS04-028) |
+| CVE-2013-6629 | libjpeg 6b、libjpeg-turbo 1.3.0 まで | `jdmarker.c` の `get_sos` が SOS の成分の重複を検査せず、初期化していないメモリの中身が漏れる (Chrome 31.0.1650.48 より前などに影響)。今の libjpeg-turbo は同じ Cs が 2 回出るとエラーにする |
 
 ## 道具
 
@@ -636,6 +762,15 @@ B -->|D9| E["EOI"]
 
 [テストデータ生成コード](https://github.com/yoya/IO_JPEG/blob/master/tests/data/make.php) · [テストの期待値](https://github.com/yoya/IO_JPEG/blob/master/tests/run.php)
 
+## うんちく
+
+- T.81 が CCITT で承認されたのは 1992 年 9 月 18 日です。同じ文書が ISO/IEC 10918-1:1993 になりました。
+- T.81 は APPn について「アプリケーションごとに定義が違いうるので、別のアプリケーションの環境とやりとりするときは取り除くべき」としています。Exif や ICC プロファイルを APPn に入れる今の使い方とは逆の考えです。
+- T.81 はファイル形式 (色空間など) を決めていないので、IJG の libjpeg は「JPEG ファイル」を JFIF の約束に従うものとして扱ってきました。IJG の README も、ふつう「JPEG ファイル」と言えば JFIF かその一部を指す、と書いています。
+- 算術符号 (SOF9〜15) を使ったファイルはほとんど見かけません。IJG の libjpeg 6b (1998 年) の README は、算術符号の方式が IBM、AT&T、Mitsubishi の特許に触れるらしいとして、算術符号を入れていませんでした。libjpeg-turbo は 1.1 のベータ (1.0.90) で算術符号の読み書きに対応しました。
+- Annex K の量子化テーブル (表 K.1, K.2) は規格の一部ではなく例で、心理視覚の実験から経験的に作ったものです。T.81 は、これを 2 で割ると元の画像とほとんど見分けがつかなくなる、とも書いています。libjpeg の `-quality` は、このテーブルを倍率で拡大・縮小します (`jcparam.c`。倍率は quality が 50 未満なら 5000 / quality %、50 以上なら 200 − 2 × quality % で、50 のときに表のまま)。
+- Annex K のハフマンテーブル (表 K.3〜K.6) も、大量のビデオ画像の統計から作った例で、既定のテーブルではありません。
+
 ## 仕様
 
 - [ITU-T T.81](https://www.itu.int/rec/T-REC-T.81) (JPEG 本体。ISO/IEC 10918-1)
@@ -647,4 +782,8 @@ B -->|D9| E["EOI"]
 - [Adobe XMP 仕様 Part 3](https://github.com/adobe/XMP-Toolkit-SDK/tree/main/docs) (XMP と拡張 XMP の置き方)
 - [IPTC Photo Metadata](https://www.iptc.org/standards/photo-metadata/) (IPTC-IIM)
 - [exiftool の JPEG のタグ表](https://exiftool.org/TagNames/JPEG.html) (APPn の識別子の一覧)
+- [IJG libjpeg 6b の README](https://github.com/libjpeg-turbo/libjpeg-turbo/blob/jpeg-6b/README) (1998 年。JFIF の扱い、算術符号と特許)
+- [libjpeg-turbo の README.ijg](https://github.com/libjpeg-turbo/libjpeg-turbo/blob/main/README.ijg) と [jerror.h](https://github.com/libjpeg-turbo/libjpeg-turbo/blob/main/src/jerror.h) (警告とエラーの文言)、[jdmarker.c](https://github.com/libjpeg-turbo/libjpeg-turbo/blob/main/src/jdmarker.c)・[jdatasrc.c](https://github.com/libjpeg-turbo/libjpeg-turbo/blob/main/src/jdatasrc.c)・[jcparam.c](https://github.com/libjpeg-turbo/libjpeg-turbo/blob/main/src/jcparam.c) (マーカーの読み方、偽の EOI、画質の倍率)、[ChangeLog](https://github.com/libjpeg-turbo/libjpeg-turbo/blob/main/ChangeLog.md) (算術符号の対応)
+- [CVE-2004-0200](https://www.cve.org/CVERecord?id=CVE-2004-0200) と [MS04-028](https://learn.microsoft.com/en-us/security-updates/securitybulletins/2004/ms04-028) (GDI+ の JPEG)
+- [CVE-2013-6629](https://www.cve.org/CVERecord?id=CVE-2013-6629) (libjpeg の get_sos)
 - [pwiki の JPEG](https://pwiki.awm.jp/~yoya/?JPEG) と [JPEG/Chunk](https://pwiki.awm.jp/~yoya/?JPEG/Chunk) (資料のリンク集)

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 380" width="780" height="380" font-family="sans-serif" font-size="12">
+  <rect width="780" height="380" fill="#fff"/>
+  <text x="20" y="26" font-size="15" font-weight="bold" fill="#222">T.81 の符号化方式と SOF マーカー (表 B.1、表 B.2)</text>
+  <text x="20" y="48" fill="#666" font-size="11">行が方式、列がエントロピー符号化と差分 (階層方式) の有無。右端は標本の精度 P とハフマンテーブルの数</text>
+  <g stroke="#333" stroke-width="1">
+    <rect x="20" y="62" width="200" height="34" fill="#eeeeee"/>
+    <rect x="220" y="62" width="120" height="34" fill="#eeeeee"/>
+    <rect x="340" y="62" width="120" height="34" fill="#eeeeee"/>
+    <rect x="460" y="62" width="120" height="34" fill="#eeeeee"/>
+    <rect x="580" y="62" width="180" height="34" fill="#eeeeee"/>
+  </g>
+  <g fill="#222" text-anchor="middle" font-weight="bold">
+    <text x="120" y="84">方式</text>
+    <text x="280" y="84">ハフマン</text>
+    <text x="400" y="84">算術</text>
+    <text x="520" y="84">差分 (ハフマン / 算術)</text>
+    <text x="670" y="84">P / テーブル</text>
+  </g>
+  <g stroke="#333" stroke-width="1">
+    <rect x="20" y="96" width="200" height="50" fill="#fff6cc"/>
+    <rect x="220" y="96" width="120" height="50" fill="#ffe2b8"/>
+    <rect x="340" y="96" width="120" height="50" fill="#fff"/>
+    <rect x="460" y="96" width="120" height="50" fill="#fff"/>
+    <rect x="580" y="96" width="180" height="50" fill="#fff"/>
+    <rect x="20" y="146" width="200" height="50" fill="#fff6cc"/>
+    <rect x="220" y="146" width="120" height="50" fill="#e2f2ff"/>
+    <rect x="340" y="146" width="120" height="50" fill="#e2f2ff"/>
+    <rect x="460" y="146" width="120" height="50" fill="#eadcff"/>
+    <rect x="580" y="146" width="180" height="50" fill="#fff"/>
+    <rect x="20" y="196" width="200" height="50" fill="#fff6cc"/>
+    <rect x="220" y="196" width="120" height="50" fill="#ffe2b8"/>
+    <rect x="340" y="196" width="120" height="50" fill="#e2f2ff"/>
+    <rect x="460" y="196" width="120" height="50" fill="#eadcff"/>
+    <rect x="580" y="196" width="180" height="50" fill="#fff"/>
+    <rect x="20" y="246" width="200" height="50" fill="#fff6cc"/>
+    <rect x="220" y="246" width="120" height="50" fill="#e2f2ff"/>
+    <rect x="340" y="246" width="120" height="50" fill="#e2f2ff"/>
+    <rect x="460" y="246" width="120" height="50" fill="#eadcff"/>
+    <rect x="580" y="246" width="180" height="50" fill="#fff"/>
+  </g>
+  <g fill="#222">
+    <text x="32" y="118">ベースライン</text><text x="32" y="134" font-size="11" fill="#555">DCT、シーケンシャル</text>
+    <text x="32" y="168">拡張シーケンシャル</text><text x="32" y="184" font-size="11" fill="#555">DCT、シーケンシャル</text>
+    <text x="32" y="218">プログレッシブ</text><text x="32" y="234" font-size="11" fill="#555">DCT</text>
+    <text x="32" y="268">ロスレス</text><text x="32" y="284" font-size="11" fill="#555">予測と差分、DCT を使わない</text>
+  </g>
+  <g fill="#222" text-anchor="middle">
+    <text x="280" y="118">SOF0 (C0)</text>
+    <text x="400" y="118" fill="#999">-</text>
+    <text x="520" y="118" fill="#999">-</text>
+    <text x="280" y="168">SOF1 (C1)</text>
+    <text x="400" y="168">SOF9 (C9)</text>
+    <text x="520" y="168">SOF5 / SOF13</text>
+    <text x="280" y="218">SOF2 (C2)</text>
+    <text x="400" y="218">SOF10 (CA)</text>
+    <text x="520" y="218">SOF6 / SOF14</text>
+    <text x="280" y="268">SOF3 (C3)</text>
+    <text x="400" y="268">SOF11 (CB)</text>
+    <text x="520" y="268">SOF7 / SOF15</text>
+  </g>
+  <g fill="#222" font-size="11">
+    <text x="592" y="118">P = 8</text><text x="592" y="134">DC 2 個、AC 2 個まで</text>
+    <text x="592" y="168">P = 8 か 12</text><text x="592" y="184">DC 4 個、AC 4 個まで</text>
+    <text x="592" y="218">P = 8 か 12</text><text x="592" y="234">DC 4 個、AC 4 個まで</text>
+    <text x="592" y="268">P = 2〜16</text><text x="592" y="284">4 個まで (AC は無い)</text>
+  </g>
+  <g fill="#444" font-size="11">
+    <text x="20" y="320">差分の列 (SOF5〜7, 13〜15) は階層方式 (hierarchical) のフレームで、DHP の後に、解像度を上げながら差分を重ねる。</text>
+    <text x="20" y="338">C4 (DHT)、C8 (JPG)、CC (DAC) は SOF ではないので、SOF4・SOF8・SOF12 という名前は無い。</text>
+    <text x="20" y="356">ベースラインは算術を使えない。今のファイルのほとんどは SOF0 (オレンジ) か SOF2。</text>
+  </g>
+</svg>
