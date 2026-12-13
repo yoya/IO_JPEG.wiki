@@ -76,7 +76,6 @@ SOS と RST0〜7 は長さを持たないものとして扱い、次のマーカ
 # 既知の制限
 
 - `build()` は結果を返さずに echo する。
-- 同じオブジェクトで `parse()` を 2 回呼ぶと、セグメントの配列が後ろに足される。
 - SOF9〜15 (算術符号) と DNL, COM などは値に直さない (バイト列のままなら読み書きできる)。
 - APP14 は Adobe の形と決めて解釈する。12 バイトより短い APP14 があると、詳細表示の `dump()` が `IO_Bit_Exception` を投げる。ColorTransform が 0〜2 以外だと Undefined array key の Warning が出る。
 - `jpegdelmeta.php` は APP14 (Adobe) と APP2 (ICC プロファイル) も消すので、色の解釈が変わることがある。
